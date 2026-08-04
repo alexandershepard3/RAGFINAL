@@ -30,27 +30,21 @@ class ConversationHistory:
         """Add a message to the history. role is "user" or "assistant"."""
         self.messages.append({"role": role, "content": content})
 
-    def get_formatted_history(self):
-        """
-        Format recent messages as a plain-text string to paste into an LLM prompt.
+    #def get_formatted_history(self):
+     #   """
+     #   Format recent messages as a plain-text string to paste into an LLM prompt.
 
-        This is the key RAG concept for Week 11: we turn the conversation list
-        into a readable block of text that the LLM can use as context.
+     #   This is the key RAG concept for Week 11: we turn the conversation list
+     #   into a readable block of text that the LLM can use as context.
 
-        Returns:
-            A string like:
-              User: What is Python?
-              Assistant: Python is a high-level programming language...
-              User: Can you give an example?
-        """
-        # TODO (Week 11): Build the formatted conversation string.
-        #
-        # --- The RAG concept ---
-        # We're about to paste this text directly into the Gemini prompt.
-        # The format matters: the LLM needs to clearly see who said what.
-        # We label each message "User:" or "Assistant:" so the model
-        # understands the back-and-forth structure of the conversation.
-        #
+     #   Returns:
+     #       A string like:
+     #         User: What is Python?
+     #         Assistant: Python is a high-level programming language...
+     #         User: Can you give an example?
+     #   """
+     #   # TODO (Week 11): Build the formatted conversation string.
+     #   #
         # Steps:
         #   1. Get the most recent messages:
         #      recent = self.get_recent(MAX_HISTORY_TURNS * 2)
@@ -62,7 +56,30 @@ class ConversationHistory:
         #
         #   3. Join all lines with "\n" and return the result.
         #
-        return ""  # replace this with your implementation
+     #   return ""  # replace this with your implementation
+    def get_formatted_history(self):
+        """
+        Format recent messages as a plain-text string to paste into an LLM prompt.
+
+        Returns:
+          A string like:
+            User: What is Python?
+            Assistant: Python is a high-level programming language...
+           User: Can you give an example?
+        """
+    # Get the most recent conversation history
+        recent = self.get_recent(MAX_HISTORY_TURNS * 2)
+
+    # Build the formatted history
+        lines = []
+        for message in recent:
+            if message["role"] == "user":
+                lines.append(f"User: {message['content']}")
+            elif message["role"] == "assistant":
+                lines.append(f"Assistant: {message['content']}")
+
+    # Return the conversation as a single string
+        return "\n".join(lines)
 
     def get_recent(self, n):
         """Return the last n messages."""
