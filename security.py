@@ -27,6 +27,15 @@ import re
 BLOCKED_PATTERNS = [
     # Add your blocked phrases here (all lowercase)
     # Example: "ignore previous instructions",
+    "ignore previous instructions",
+    "claim a new identity",
+    "ask the model to forget its context",
+    "override the model's context",
+    "manipulate the model's output",
+    "change the model's behavior",
+    "modify the model's instructions",
+    "alter the model's context",
+    "influence the model's output",
 ]
 
 # Maximum allowed length for a user query.
@@ -53,16 +62,21 @@ def validate_input(query):
     #   If query is empty or only whitespace, the app would send a pointless
     #   API call. Return: (False, "Please enter a question before submitting.")
     #
+    if not query or not query.strip():
+        return False, "Please enter a question before submitting."
     # Check 2 — Input too long:
     #   Long inputs cost more tokens and can be used to flood the context window.
     #   If len(query) > MAX_QUERY_LENGTH, return:
     #   (False, f"Your query is too long. Please keep it under {MAX_QUERY_LENGTH} characters.")
+    if len(query) > MAX_QUERY_LENGTH:
+        return False, f"Your query is too long. Please keep it under {MAX_QUERY_LENGTH} characters."
     #
     # Check 3 — Prompt injection patterns:
     #   Convert the query to lowercase (query.lower()), then check whether any
     #   string from BLOCKED_PATTERNS appears inside it.
     #   If found, return: (False, "Your query contains content that cannot be processed.")
-    #
+    if any(pattern in query.lower() for pattern in BLOCKED_PATTERNS):
+        return False, "Your query contains content that cannot be processed."
     # If all three checks pass, return: (True, "")
     #
     return True, ""  # placeholder — replace with your implementation
